@@ -1,0 +1,8 @@
+Package: com.terenceethan33.siriai
+Name: SiriAI
+Version: 1.0.0~beta
+Architecture: iphoneos-arm64
+Description: Siri gemini Ai
+Maintainer: terenceethan33
+Author: terenceethan33
+Section: Tweaks
