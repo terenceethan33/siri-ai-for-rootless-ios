@@ -1,0 +1,11 @@
+on: [push]
+jobs:
+  b:  
+   runs-on: macos-latest
+   steps:
+     - uses: actions/checkout@v4
+     - run: git clone --depth=1 --recursive https://github.com/theos/theos && THEOS=$PWD/theos make package
+     - uses: actions/upload-artifact@v4
+       with:
+         name: SiriAI
+         path: packages/*.deb
