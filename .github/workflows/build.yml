@@ -38,14 +38,189 @@ jobs:
           fi
           python3 -c '
           import os
+
           if not os.path.exists("SiriAI.plist") and not os.path.exists("Filter.plist"):
               content = "{\n\tFilter = {\n\t\tBundles = (\n\t\t\t\"com.apple.assistantd\",\n\t\t\t\"com.apple.siri\",\n\t\t\t\"com.apple.SpringBoard\"\n\t\t);\n\t};\n}\n"
               with open("SiriAI.plist", "w") as f:
                   f.write(content)
+
           os.makedirs("layout/Library/PreferenceLoader/Preferences", exist_ok=True)
-          pref_entry = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>entry</key>\n\t<dict>\n\t\t<key>bundle</key>\n\t\t<string>SiriAIPrefs</string>\n\t\t<key>cell</key>\n\t\t<string>PSLinkCell</string>\n\t\t<key>detail</key>\n\t\t<string>SiriAIRootListController</string>\n\t\t<key>isController</key>\n\t\t<true/>\n\t\t<key>label</key>\n\t\t<string>SiriAI</string>\n\t</dict>\n</dict>\n</plist>\n"
+          pref_entry = """<?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          \t<key>entry</key>
+          \t<dict>
+          \t\t<key>bundle</key>
+          \t\t<string>SiriAIPrefs</string>
+          \t\t<key>cell</key>
+          \t\t<string>PSLinkCell</string>
+          \t\t<key>detail</key>
+          \t\t<string>SiriAIRootListController</string>
+          \t\t<key>isController</key>
+          \t\t<true/>
+          \t\t<key>label</key>
+          \t\t<string>SiriAI</string>
+          \t</dict>
+          </dict>
+          </plist>
+          """
           with open("layout/Library/PreferenceLoader/Preferences/SiriAI.plist", "w") as f:
               f.write(pref_entry)
+
+          if os.path.isdir("Prefs"):
+              os.makedirs("Prefs/Resources", exist_ok=True)
+
+              info_plist = """<?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          \t<key>CFBundleDevelopmentRegion</key>
+          \t<string>English</string>
+          \t<key>CFBundleExecutable</key>
+          \t<string>SiriAIPrefs</string>
+          \t<key>CFBundleIdentifier</key>
+          \t<string>com.terenceethan33.siriai.prefs</string>
+          \t<key>CFBundleInfoDictionaryVersion</key>
+          \t<string>6.0</string>
+          \t<key>CFBundlePackageType</key>
+          \t<string>BNDL</string>
+          \t<key>CFBundleShortVersionString</key>
+          \t<string>1.1.0</string>
+          \t<key>CFBundleSignature</key>
+          \t<string>????</string>
+          \t<key>CFBundleVersion</key>
+          \t<string>1.1.0</string>
+          \t<key>NSPrincipalClass</key>
+          \t<string>SiriAIRootListController</string>
+          </dict>
+          </plist>
+          """
+              with open("Prefs/Resources/Info.plist", "w") as f:
+                  f.write(info_plist)
+
+              root_plist = """<?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          \t<key>items</key>
+          \t<array>
+          \t\t<dict>
+          \t\t\t<key>cell</key>
+          \t\t\t<string>PSGroupCell</string>
+          \t\t\t<key>label</key>
+          \t\t\t<string>General</string>
+          \t\t</dict>
+          \t\t<dict>
+          \t\t\t<key>cell</key>
+          \t\t\t<string>PSSwitchCell</string>
+          \t\t\t<key>default</key>
+          \t\t\t<true/>
+          \t\t\t<key>defaults</key>
+          \t\t\t<string>com.terenceethan33.siriai</string>
+          \t\t\t<key>key</key>
+          \t\t\t<string>enabled</string>
+          \t\t\t<key>label</key>
+          \t\t\t<string>Enable SiriAI</string>
+          \t\t</dict>
+          \t\t<dict>
+          \t\t\t<key>cell</key>
+          \t\t\t<string>PSGroupCell</string>
+          \t\t\t<key>label</key>
+          \t\t\t<string>Gemini API Configuration</string>
+          \t\t\t<key>footerText</key>
+          \t\t\t<string>Paste your Google AI Studio API key. Leave Model blank to use gemini-2.5-flash.</string>
+          \t\t</dict>
+          \t\t<dict>
+          \t\t\t<key>cell</key>
+          \t\t\t<string>PSEditTextCell</string>
+          \t\t\t<key>defaults</key>
+          \t\t\t<string>com.terenceethan33.siriai</string>
+          \t\t\t<key>key</key>
+          \t\t\t<string>apiKey</string>
+          \t\t\t<key>label</key>
+          \t\t\t<string>API Key</string>
+          \t\t\t<key>placeholder</key>
+          \t\t\t<string>AIza...</string>
+          \t\t</dict>
+          \t\t<dict>
+          \t\t\t<key>cell</key>
+          \t\t\t<string>PSEditTextCell</string>
+          \t\t\t<key>defaults</key>
+          \t\t\t<string>com.terenceethan33.siriai</string>
+          \t\t\t<key>key</key>
+          \t\t\t<string>model</string>
+          \t\t\t<key>label</key>
+          \t\t\t<string>Model</string>
+          \t\t\t<key>placeholder</key>
+          \t\t\t<string>gemini-2.5-flash</string>
+          \t\t</dict>
+          \t</array>
+          \t<key>title</key>
+          \t<string>SiriAI</string>
+          </dict>
+          </plist>
+          """
+              with open("Prefs/Resources/Root.plist", "w") as f:
+                  f.write(root_plist)
+
+              controller_h = """#import <UIKit/UIKit.h>
+
+          @interface PSListController : UIViewController {
+              NSArray *_specifiers;
+          }
+          - (NSArray *)loadSpecifiersFromPlistName:(NSString *)name target:(id)target;
+          - (id)readPreferenceValue:(id)specifier;
+          - (void)setPreferenceValue:(id)value specifier:(id)specifier;
+          @end
+
+          @interface SiriAIRootListController : PSListController
+          @end
+          """
+              with open("Prefs/SiriAIRootListController.h", "w") as f:
+                  f.write(controller_h)
+
+              controller_m = """#import "SiriAIRootListController.h"
+
+          #define kPrefsPath @"/var/jb/var/mobile/Library/Preferences/com.terenceethan33.siriai.plist"
+
+          @implementation SiriAIRootListController
+
+          - (NSArray *)specifiers {
+              if (!_specifiers) {
+                  _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+              }
+              return _specifiers;
+          }
+
+          - (id)readPreferenceValue:(id)specifier {
+              NSDictionary *settings = [NSDictionary dictionaryWithContentsOfFile:kPrefsPath];
+              NSString *key = [specifier performSelector:@selector(propertyForKey:) withObject:@"key"];
+              if (key && settings[key] != nil) {
+                  return settings[key];
+              }
+              id defaultVal = [specifier performSelector:@selector(propertyForKey:) withObject:@"default"];
+              return defaultVal;
+          }
+
+          - (void)setPreferenceValue:(id)value specifier:(id)specifier {
+              NSMutableDictionary *settings = [NSMutableDictionary dictionaryWithContentsOfFile:kPrefsPath] ?: [NSMutableDictionary dictionary];
+              NSString *key = [specifier performSelector:@selector(propertyForKey:) withObject:@"key"];
+              if (key) {
+                  if (value) {
+                      settings[key] = value;
+                  } else {
+                      [settings removeObjectForKey:key];
+                  }
+                  [settings writeToFile:kPrefsPath atomically:YES];
+                  CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFSTR("com.terenceethan33.siriai/ReloadPrefs"), NULL, NULL, YES);
+              }
+          }
+
+          @end
+          """
+              with open("Prefs/SiriAIRootListController.m", "w") as f:
+                  f.write(controller_m)
           '
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
