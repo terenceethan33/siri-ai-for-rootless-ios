@@ -1,0 +1,36 @@
+#import <UIKit/UIKit.h>
+
+@interface PSListController : UIViewController
+- (NSArray *)loadSpecifiersFromPlistName:(NSString *)name target:(id)target;
+@end
+
+@interface SiriAIRootListController : PSListController
+@end
+
+#define kPrefsPath @"/var/jb/var/mobile/Library/Preferences/com.terenceethan33.siriai.plist"
+
+@implementation SiriAIRootListController
+
+- (NSArray *)specifiers {
+    return [self loadSpecifiersFromPlistName:@"Root" target:self] ?: @[];
+}
+
+- (id)readPreferenceValue:(id)specifier {
+    NSDictionary *settings = [NSDictionary dictionaryWithContentsOfFile:kPrefsPath];
+    NSString *key = [specifier respondsToSelector:@selector(propertyForKey:)] ? [specifier performSelector:@selector(propertyForKey:) withObject:@"key"] : nil;
+    if (key.length > 0 && settings[key] != nil) return settings[key];
+    return [specifier respondsToSelector:@selector(propertyForKey:)] ? [specifier performSelector:@selector(propertyForKey:) withObject:@"default"] : nil;
+}
+
+- (void)setPreferenceValue:(id)value specifier:(id)specifier {
+    NSMutableDictionary *settings = [[NSMutableDictionary dictionaryWithContentsOfFile:kPrefsPath] mutableCopy] ?: [NSMutableDictionary dictionary];
+    NSString *key = [specifier respondsToSelector:@selector(propertyForKey:)] ? [specifier performSelector:@selector(propertyForKey:) withObject:@"key"] : nil;
+    if (key.length > 0) {
+        if (value != nil) settings[key] = value;
+        else [settings removeObjectForKey:key];
+        [settings writeToFile:kPrefsPath atomically:YES];
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFSTR("com.terenceethan33.siriai/ReloadPrefs"), NULL, NULL, YES);
+    }
+}
+
+@end
