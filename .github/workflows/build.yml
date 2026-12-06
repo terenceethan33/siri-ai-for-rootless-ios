@@ -29,33 +29,65 @@ jobs:
 
       - name: Build .deb
         run: |
-          sed -i '' -e 's/AssistantServices//g' -e 's/SiriUI//g' Makefile
-          [ -f control ] && sed -i '' -e 's/^Version:.*/Version: 1.1.0/' control
-          if [ -f Prefs/Makefile ]; then
-            sed -i '' -e 's/SiriAIPrefs_PRIVATE_FRAMEWORKS = Preferences//g' -e 's/SiriAIPrefs_FRAMEWORKS = UIKit/SiriAIPrefs_FRAMEWORKS = UIKit\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup/g' Prefs/Makefile
-          fi
-          mkdir -p layout/Library/PreferenceLoader/Preferences
-          cat << 'EOF' > layout/Library/PreferenceLoader/Preferences/SiriAI.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>entry</key>
-	<dict>
-		<key>bundle</key>
-		<string>SiriAIPrefs</string>
-		<key>cell</key>
-		<string>PSLinkCell</string>
-		<key>detail</key>
-		<string>SiriAIRootListController</string>
-		<key>isController</key>
-		<true/>
-		<key>label</key>
-		<string>SiriAI</string>
-	</dict>
-</dict>
-</plist>
-EOF
+          python3 - << 'EOF'
+          import os
+          import re
+
+          if os.path.exists("Makefile"):
+              with open("Makefile", "r", encoding="utf-8") as f:
+                  mk = f.read()
+              mk = mk.replace("AssistantServices", "").replace("SiriUI", "")
+              with open("Makefile", "w", encoding="utf-8") as f:
+                  f.write(mk)
+
+          if os.path.exists("control"):
+              with open("control", "r", encoding="utf-8") as f:
+                  ctrl = f.read()
+              ctrl = re.sub(r"(?m)^Version:.*$", "Version: 1.1.0", ctrl)
+              with open("control", "w", encoding="utf-8") as f:
+                  f.write(ctrl)
+
+          prefs_mk = "Prefs/Makefile"
+          if os.path.exists(prefs_mk):
+              with open(prefs_mk, "r", encoding="utf-8") as f:
+                  pmk = f.read()
+              pmk = re.sub(r"(?m)^SiriAIPrefs_PRIVATE_FRAMEWORKS\s*=.*Preferences.*\n?", "", pmk)
+              if "SiriAIPrefs_LDFLAGS" not in pmk:
+                  if "SiriAIPrefs_FRAMEWORKS" in pmk:
+                      pmk = re.sub(
+                          r"(?m)^SiriAIPrefs_FRAMEWORKS\s*=.*$",
+                          lambda m: m.group(0) + "\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup",
+                          pmk,
+                      )
+                  else:
+                      pmk += "\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup\n"
+              with open(prefs_mk, "w", encoding="utf-8") as f:
+                  f.write(pmk)
+
+          os.makedirs("layout/Library/PreferenceLoader/Preferences", exist_ok=True)
+          pref_entry = """<?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          \t<key>entry</key>
+          \t<dict>
+          \t\t<key>bundle</key>
+          \t\t<string>SiriAIPrefs</string>
+          \t\t<key>cell</key>
+          \t\t<string>PSLinkCell</string>
+          \t\t<key>detail</key>
+          \t\t<string>SiriAIRootListController</string>
+          \t\t<key>isController</key>
+          \t\t<true/>
+          \t\t<key>label</key>
+          \t\t<string>SiriAI</string>
+          \t</dict>
+          </dict>
+          </plist>
+          """
+          with open("layout/Library/PreferenceLoader/Preferences/SiriAI.plist", "w", encoding="utf-8") as f:
+              f.write(pref_entry)
+          EOF
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb Artifact
