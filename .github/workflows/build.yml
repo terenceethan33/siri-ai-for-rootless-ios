@@ -9,24 +9,25 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Theos & Dependencies
+      - name: Setup Theos & SDK
         run: |
           brew install ldid xz
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           rm -rf $HOME/theos/sdks
-          git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o /tmp/sdks.tar.gz
+          tar -xzf /tmp/sdks.tar.gz -C $HOME/theos/sdks --strip-components=1
 
-      - name: Build Rootless .deb Package
+      - name: Build .deb
         env:
           THEOS: ${{ env.HOME }}/theos
           THEOS_PACKAGE_SCHEME: rootless
         run: |
-          make clean package FINALPACKAGE=1
+          make package FINALPACKAGE=1
 
-      - name: Upload .deb Artifact
+      - name: Upload .deb
         uses: actions/upload-artifact@v4
         with:
           name: com.terenceethan33.siriai-rootless-deb
