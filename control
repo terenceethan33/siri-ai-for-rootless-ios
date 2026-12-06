@@ -1,0 +1,9 @@
+Package: com.terenceethan33.siriai
+Name: SiriAI
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Siri will use Gemini API on hard questions for rootless iOS while keeping easy commands (timers, alarms, calls) on Siri servers.
+Maintainer: terenceethan33
+Author: terenceethan33
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0)
