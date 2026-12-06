@@ -29,19 +29,13 @@ jobs:
           if [ -f Prefs/Makefile ]; then
             sed -i '' -e 's/SiriAIPrefs_PRIVATE_FRAMEWORKS = Preferences//g' -e 's/SiriAIPrefs_FRAMEWORKS = UIKit/SiriAIPrefs_FRAMEWORKS = UIKit\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup/g' Prefs/Makefile
           fi
-          if [ ! -f SiriAI.plist ] && [ ! -f Filter.plist ]; then
-            cat << 'EOF' > SiriAI.plist
-{
-	Filter = {
-		Bundles = (
-			"com.apple.assistantd",
-			"com.apple.siri",
-			"com.apple.SpringBoard"
-		);
-	};
-}
-EOF
-          fi
+          python3 -c '
+          import os
+          if not os.path.exists("SiriAI.plist") and not os.path.exists("Filter.plist"):
+              content = "{\n\tFilter = {\n\t\tBundles = (\n\t\t\t\"com.apple.assistantd\",\n\t\t\t\"com.apple.siri\",\n\t\t\t\"com.apple.SpringBoard\"\n\t\t);\n\t};\n}\n"
+              with open("SiriAI.plist", "w") as f:
+                  f.write(content)
+          '
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb
