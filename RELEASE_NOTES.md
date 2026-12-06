@@ -1,7 +1,6 @@
 # SiriAI Release Notes
-
-##1.1.1
-###Bugs Fixed
+1.1.1
+Bugs Fixed
 -Fixed a bug where the menu crashes when opening the keyboard 
 
 ## 1.1.0
