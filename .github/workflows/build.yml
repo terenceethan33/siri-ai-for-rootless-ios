@@ -25,7 +25,7 @@ jobs:
 
       - name: Build .deb
         run: |
-          sed -i '' 's/AssistantServices//g' Makefile
+          sed -i '' -e 's/AssistantServices//g' -e 's/SiriUI//g' Makefile
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb
