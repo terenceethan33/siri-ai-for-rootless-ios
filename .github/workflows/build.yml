@@ -19,16 +19,16 @@ jobs:
           mkdir -p $HOME/theos/sdks
           curl -L https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o /tmp/sdks.tar.gz
           tar -xzf /tmp/sdks.tar.gz -C $HOME/theos/sdks --strip-components=1
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          echo "THEOS_MAKE_PATH=$HOME/theos/makefiles" >> $GITHUB_ENV
+          echo "THEOS_PACKAGE_SCHEME=rootless" >> $GITHUB_ENV
 
       - name: Build .deb
-        env:
-          THEOS: ${{ env.HOME }}/theos
-          THEOS_PACKAGE_SCHEME: rootless
         run: |
-          make package FINALPACKAGE=1
+          make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb
         uses: actions/upload-artifact@v4
         with:
           name: com.terenceethan33.siriai-rootless-deb
-          path: packages/*.deb 
+          path: packages/*.deb
