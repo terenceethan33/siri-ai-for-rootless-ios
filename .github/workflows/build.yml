@@ -3,7 +3,11 @@ name: Build Rootless DEB
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,6 +30,9 @@ jobs:
       - name: Build .deb
         run: |
           sed -i '' -e 's/AssistantServices//g' -e 's/SiriUI//g' Makefile
+          if [ -f control ]; then
+            sed -i '' -e 's/^Version:.*/Version: 1.1.0/' control
+          fi
           if [ -f Prefs/Makefile ]; then
             sed -i '' -e 's/SiriAIPrefs_PRIVATE_FRAMEWORKS = Preferences//g' -e 's/SiriAIPrefs_FRAMEWORKS = UIKit/SiriAIPrefs_FRAMEWORKS = UIKit\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup/g' Prefs/Makefile
           fi
@@ -35,11 +42,23 @@ jobs:
               content = "{\n\tFilter = {\n\t\tBundles = (\n\t\t\t\"com.apple.assistantd\",\n\t\t\t\"com.apple.siri\",\n\t\t\t\"com.apple.SpringBoard\"\n\t\t);\n\t};\n}\n"
               with open("SiriAI.plist", "w") as f:
                   f.write(content)
+          os.makedirs("layout/Library/PreferenceLoader/Preferences", exist_ok=True)
+          pref_entry = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>entry</key>\n\t<dict>\n\t\t<key>bundle</key>\n\t\t<string>SiriAIPrefs</string>\n\t\t<key>cell</key>\n\t\t<string>PSLinkCell</string>\n\t\t<key>detail</key>\n\t\t<string>SiriAIRootListController</string>\n\t\t<key>isController</key>\n\t\t<true/>\n\t\t<key>label</key>\n\t\t<string>SiriAI</string>\n\t</dict>\n</dict>\n</plist>\n"
+          with open("layout/Library/PreferenceLoader/Preferences/SiriAI.plist", "w") as f:
+              f.write(pref_entry)
           '
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
-      - name: Upload .deb
+      - name: Upload .deb Artifact
         uses: actions/upload-artifact@v4
         with:
           name: com.terenceethan33.siriai-rootless-deb
           path: packages/*.deb
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: packages/*.deb
+          generate_release_notes: true
+          fail_on_unmatched_files: true
