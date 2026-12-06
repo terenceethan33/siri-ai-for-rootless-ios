@@ -26,6 +26,9 @@ jobs:
       - name: Build .deb
         run: |
           sed -i '' -e 's/AssistantServices//g' -e 's/SiriUI//g' Makefile
+          if [ -f Prefs/Makefile ]; then
+            sed -i '' -e 's/SiriAIPrefs_PRIVATE_FRAMEWORKS = Preferences//g' -e 's/SiriAIPrefs_FRAMEWORKS = UIKit/SiriAIPrefs_FRAMEWORKS = UIKit\nSiriAIPrefs_LDFLAGS = -Wl,-undefined,dynamic_lookup/g' Prefs/Makefile
+          fi
           make package FINALPACKAGE=1 THEOS="$HOME/theos" THEOS_MAKE_PATH="$HOME/theos/makefiles" THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb
