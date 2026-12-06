@@ -31,4 +31,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: com.terenceethan33.siriai-rootless-deb
-          path: packages/*.deb
+          path: packages/*.deb 
