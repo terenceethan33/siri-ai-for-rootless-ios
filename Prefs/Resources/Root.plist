@@ -2,80 +2,78 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>items</key>
-    <array>
-        <dict>
-            <key>cell</key>
-            <string>PSGroupCell</string>
-            <key>label</key>
-            <string>General Settings</string>
-            <key>footerText</key>
-            <string>Easy commands (timers, alarms, calls, device controls) stay on Siri servers. Hard questions are sent to Gemini.</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSSwitchCell</string>
-            <key>default</key>
-            <true/>
-            <key>defaults</key>
-            <string>com.terenceethan33.siriai</string>
-            <key>key</key>
-            <string>enabled</string>
-            <key>label</key>
-            <string>Enable SiriAI</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSGroupCell</string>
-            <key>label</key>
-            <string>Google Gemini API Configuration</string>
-            <key>footerText</key>
-            <string>Get a free API key from Google AI Studio (aistudio.google.com).</string>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSEditTextCell</string>
-            <key>defaults</key>
-            <string>com.terenceethan33.siriai</string>
-            <key>key</key>
-            <string>apiKey</string>
-            <key>label</key>
-            <string>API Key</string>
-            <key>placeholder</key>
-            <string>AIzaSy...</string>
-            <key>noAutoCorrect</key>
-            <true/>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSEditTextCell</string>
-            <key>default</key>
-            <string>gemini-2.5-flash</string>
-            <key>defaults</key>
-            <string>com.terenceethan33.siriai</string>
-            <key>key</key>
-            <string>model</string>
-            <key>label</key>
-            <string>Model</string>
-            <key>placeholder</key>
-            <string>gemini-2.5-flash</string>
-            <key>noAutoCorrect</key>
-            <true/>
-        </dict>
-        <dict>
-            <key>cell</key>
-            <string>PSGroupCell</string>
-        </dict>
-        <dict>
-            <key>action</key>
-            <string>respring</string>
-            <key>cell</key>
-            <string>PSButtonCell</string>
-            <key>label</key>
-            <string>Apply &amp; Respring</string>
-        </dict>
-    </array>
-    <key>title</key>
-    <string>SiriAI</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>General Settings</string>
+			<key>footerText</key>
+			<string>Easy commands (timers, alarms, calls, device controls) stay on Siri servers. Hard questions are sent to Gemini.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.terenceethan33.siriai</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enable SiriAI</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Google Gemini API Configuration</string>
+			<key>footerText</key>
+			<string>Get a free API key from Google AI Studio (aistudio.google.com).</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>default</key>
+			<string></string>
+			<key>defaults</key>
+			<string>com.terenceethan33.siriai</string>
+			<key>key</key>
+			<string>apiKey</string>
+			<key>label</key>
+			<string>API Key</string>
+			<key>placeholder</key>
+			<string>AlzaSy...</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>default</key>
+			<string>gemini-2.5-flash</string>
+			<key>defaults</key>
+			<string>com.terenceethan33.siriai</string>
+			<key>key</key>
+			<string>model</string>
+			<key>label</key>
+			<string>Model</string>
+			<key>placeholder</key>
+			<string>gemini-2.5-flash</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Apply &amp; Respring</string>
+			<key>action</key>
+			<string>respring</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>SiriAI</string>
 </dict>
 </plist>
