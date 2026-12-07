@@ -1,7 +1,7 @@
 Origin: SiriAI Repo
 Label: SiriAI Repo
 Suite: stable
-Version: 1.1.1
+Version: 1.1.2
 Codename: com.terenceethan33.siriai
 Architectures: iphoneos-arm64
 Components: main
