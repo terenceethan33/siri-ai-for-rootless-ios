@@ -97,7 +97,116 @@ static NSString *queryGeminiSync(NSString *prompt) {
         } else if (data) {
             NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
             NSArray *candidates = json[@"candidates"];
-            if (candidates.count > 0) {
+            if ([candidates isKindOfClass:[NSArray class]] && candidates.count > 0) {
                 NSArray *parts = candidates[0][@"content"][@"parts"];
-                if (parts.count > 0) {
-                    replyText = parts
+                if ([parts isKindOfClass:[NSArray class]] && parts.count > 0) {
+                    id textObj = parts[0][@"text"];
+                    if ([textObj isKindOfClass:[NSString class]]) {
+                        replyText = (NSString *)textObj;
+                    }
+                }
+            }
+            if (!replyText && [json[@"error"][@"message"] isKindOfClass:[NSString class]]) {
+                replyText = [NSString stringWithFormat:@"Gemini API error: %@", json[@"error"][@"message"]];
+            }
+        }
+        dispatch_semaphore_signal(sema);
+    }];
+    [task resume];
+    dispatch_semaphore_wait(sema, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(16 * NSEC_PER_SEC)));
+
+    return replyText ?: @"SiriAI: Empty response from Gemini.";
+}
+
+@interface AceObject : NSObject
+@end
+
+@interface SAUIAssistantUtteranceView : AceObject
+@property (nonatomic, copy) NSString *text;
+@property (nonatomic, copy) NSString *speakableText;
+@end
+
+@interface SASUserUtterance : AceObject
+- (NSString *)bestTextInterpretation;
+@end
+
+@interface AFConversation : NSObject
+- (void)_addItemsForAceObjects:(id)objects type:(NSInteger)type dialogPhase:(id)phase asChildrenOfItemWithIdentifier:(id)identifier;
+@end
+
+@interface AFSpeechRecognition : NSObject
+- (id)oneBestTranscript;
+@end
+
+static NSString *gPendingPrompt = nil;
+
+%hook AFSpeechRecognition
+
+- (id)oneBestTranscript {
+    id transcript = %orig;
+    if (isSiriAIEnabled() && [transcript isKindOfClass:[NSString class]]) {
+        NSString *text = (NSString *)transcript;
+        if (text.length > 0 && !isSimpleDeviceCommand(text)) {
+            gPendingPrompt = [text copy];
+        } else {
+            gPendingPrompt = nil;
+        }
+    }
+    return transcript;
+}
+
+%end
+
+%hook AFConversation
+
+- (void)_addItemsForAceObjects:(NSArray *)objects type:(NSInteger)type dialogPhase:(id)phase asChildrenOfItemWithIdentifier:(id)identifier {
+    if (!isSiriAIEnabled() || objects.count == 0) {
+        %orig;
+        return;
+    }
+
+    for (id obj in objects) {
+        if ([obj isKindOfClass:%c(SASUserUtterance)]) {
+            NSString *spoken = [(SASUserUtterance *)obj bestTextInterpretation];
+            if (spoken.length > 0 && !isSimpleDeviceCommand(spoken)) {
+                gPendingPrompt = [spoken copy];
+            } else {
+                gPendingPrompt = nil;
+            }
+        }
+    }
+
+    if (gPendingPrompt.length > 0) {
+        BOOL hasAssistantContent = NO;
+        for (id obj in objects) {
+            NSString *clsName = NSStringFromClass([obj class]);
+            if (![obj isKindOfClass:%c(SASUserUtterance)] &&
+                ([clsName containsString:@"Assistant"] ||
+                 [clsName containsString:@"SayIt"] ||
+                 [clsName containsString:@"WebSearch"] ||
+                 [clsName containsString:@"Snippet"] ||
+                 [clsName containsString:@"Utterance"])) {
+                hasAssistantContent = YES;
+                break;
+            }
+        }
+
+        if (hasAssistantContent) {
+            NSString *promptToAsk = [gPendingPrompt copy];
+            gPendingPrompt = nil;
+
+            NSString *geminiReply = queryGeminiSync(promptToAsk);
+            SAUIAssistantUtteranceView *utterance = [[%c(SAUIAssistantUtteranceView) alloc] init];
+            if (utterance) {
+                utterance.text = geminiReply;
+                utterance.speakableText = geminiReply;
+                %orig(@[utterance], type, phase, identifier);
+                return;
+            }
+        }
+    }
+
+    %orig;
+}
+
+%end
