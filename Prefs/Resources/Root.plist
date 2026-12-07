@@ -10,7 +10,7 @@
 			<key>label</key>
 			<string>General Settings</string>
 			<key>footerText</key>
-			<string>Easy commands (timers, alarms, calls, device controls) stay on Siri servers. Hard questions are sent to Gemini.</string>
+			<string>Easy commands stay on Siri. Complex questions are sent to Gemini.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -30,7 +30,7 @@
 			<key>label</key>
 			<string>Google Gemini API Configuration</string>
 			<key>footerText</key>
-			<string>Get a free API key from Google AI Studio (aistudio.google.com).</string>
+			<string>Default model: gemini-3.5-flash-lite. Get an API key at aistudio.google.com.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -44,13 +44,13 @@
 			<key>label</key>
 			<string>API Key</string>
 			<key>placeholder</key>
-			<string>AlzaSy...</string>
+			<string>AIzaSy...</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSEditTextCell</string>
 			<key>default</key>
-			<string>gemini-2.5-flash</string>
+			<string>gemini-3.5-flash-lite</string>
 			<key>defaults</key>
 			<string>com.terenceethan33.siriai</string>
 			<key>key</key>
@@ -58,7 +58,7 @@
 			<key>label</key>
 			<string>Model</string>
 			<key>placeholder</key>
-			<string>gemini-2.5-flash</string>
+			<string>gemini-3.5-flash-lite</string>
 		</dict>
 		<dict>
 			<key>cell</key>
